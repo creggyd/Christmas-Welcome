@@ -66,9 +66,10 @@ h2 {
 .christmas-poster {
     display: block;
     width: 100%;
-    max-width: 500px;
-    height: auto;
-    margin: 0 auto 30px;
+    max-width: 280px;
+    max-height: 280px;
+    object-fit: contain;
+    margin: 0 auto 15px;
     border-radius: 12px;
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
 }

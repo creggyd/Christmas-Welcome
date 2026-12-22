@@ -73,3 +73,62 @@ h2 {
     border-radius: 12px;
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
 }
+/* Christmas Greeting Editor */
+
+#greeting-form {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+#greeting-form label {
+    color: #f5d76e;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+#greeting-form input,
+#greeting-form textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d4af37;
+    border-radius: 8px;
+    background: #fff;
+    color: #222;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+}
+
+#greeting-form textarea {
+    resize: vertical;
+}
+
+#preview-button {
+    margin-top: 20px;
+    padding: 14px;
+    background: #d4af37;
+    color: #082d20;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#preview-button:hover {
+    background: #f5d76e;
+}
+
+#preview-section {
+    margin-top: 35px;
+    padding: 20px;
+    border-top: 1px solid #d4af37;
+}
+
+#greeting-preview {
+    margin-top: 15px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+}

@@ -63,3 +63,12 @@ h2 {
     line-height: 1.8;
     color: #f5d76e;
 }
+.christmas-poster {
+    display: block;
+    width: 100%;
+    max-width: 500px;
+    height: auto;
+    margin: 0 auto 30px;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+}

@@ -29,9 +29,16 @@
             <textarea id="closing" rows="3"
                 placeholder="Enter your closing message..."></textarea>
 
-            <label for="video-url">Christmas Video Link (YouTube)</label>
-            <input type="url" id="video-url"
-                   placeholder="Paste your YouTube video link here">
+           <label for="media-file">Choose Christmas Music or Video</label>
+            
+<input
+    type="file"
+    id="media-file"
+    accept="audio/mpeg,audio/mp3,video/mp4">
+
+<p>Supported formats: MP3 audio and MP4 video.</p>
+
+<div id="media-preview"></div>
 
             <button type="button" id="preview-button">
                 Preview Greeting

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Christmas Greeting Editor</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="welcome-container">
+
+        <h1>Christmas Greeting Editor</h1>
+
+        <p>Use this form to prepare your family's Christmas greeting.</p>
+
+        <form id="greeting-form">
+
+            <label for="heading">Greeting Heading</label>
+            <input type="text" id="heading"
+                   value="Welcome Home, Family!">
+
+            <label for="message">Your Christmas Message</label>
+            <textarea id="message" rows="5"
+                placeholder="Write your Christmas greeting here..."></textarea>
+
+            <label for="closing">Closing Message</label>
+            <textarea id="closing" rows="3"
+                placeholder="Enter your closing message..."></textarea>
+
+            <label for="video-url">Christmas Video Link (YouTube)</label>
+            <input type="url" id="video-url"
+                   placeholder="Paste your YouTube video link here">
+
+            <button type="button" id="preview-button">
+                Preview Greeting
+            </button>
+
+        </form>
+
+        <section id="preview-section">
+            <h2>Greeting Preview</h2>
+            <div id="greeting-preview">
+                Your greeting preview will appear here.
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>

@@ -3,100 +3,66 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const previewButton = document.getElementById("preview-button");
 
-    // Run only on the greeting editor page
     if (!previewButton) return;
+
+    let currentMediaURL = null;
 
     previewButton.addEventListener("click", function () {
 
         const heading = document.getElementById("heading").value;
         const message = document.getElementById("message").value;
         const closing = document.getElementById("closing").value;
-        const videoUrl = document.getElementById("video-url").value.trim();
 
+        const mediaFile = document.getElementById("media-file").files[0];
         const preview = document.getElementById("greeting-preview");
+        const mediaPreview = document.getElementById("media-preview");
 
-        // Clear the previous preview
         preview.replaceChildren();
+        mediaPreview.replaceChildren();
 
-        // Display heading
         const title = document.createElement("h2");
         title.textContent = heading;
         preview.appendChild(title);
 
-        // Display greeting
         const greeting = document.createElement("p");
         greeting.textContent = message;
         preview.appendChild(greeting);
 
-        // Convert YouTube link into a video ID
-        function getYouTubeID(url) {
-            try {
-                const parsed = new URL(url);
-                const host = parsed.hostname.replace(/^www\./, "");
-
-                let videoID = "";
-
-                if (host === "youtu.be") {
-                    videoID = parsed.pathname.split("/")[1];
-                } else if (
-                    host === "youtube.com" ||
-                    host === "m.youtube.com" ||
-                    host === "youtube-nocookie.com"
-                ) {
-                    videoID = parsed.searchParams.get("v") || "";
-
-                    if (!videoID) {
-                        const parts = parsed.pathname.split("/");
-                        const type = parts[1];
-
-                        if (["embed", "shorts", "live"].includes(type)) {
-                            videoID = parts[2] || "";
-                        }
-                    }
-                }
-
-                return /^[a-zA-Z0-9_-]{11}$/.test(videoID)
-                    ? videoID
-                    : null;
-
-            } catch {
-                return null;
-            }
+        if (currentMediaURL) {
+            URL.revokeObjectURL(currentMediaURL);
+            currentMediaURL = null;
         }
 
-        // Display independent YouTube player
-        if (videoUrl) {
+        if (mediaFile) {
 
-            const videoID = getYouTubeID(videoUrl);
+            const isMP3 = mediaFile.name.toLowerCase().endsWith(".mp3");
+            const isMP4 = mediaFile.name.toLowerCase().endsWith(".mp4");
 
-            if (videoID) {
-
-                const videoFrame = document.createElement("iframe");
-
-                videoFrame.src =
-                    `https://www.youtube-nocookie.com/embed/${videoID}?start=0&playsinline=1&rel=0`;
-
-                videoFrame.title = "Christmas Greeting Video";
-                videoFrame.allow =
-                    "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-
-                videoFrame.allowFullscreen = true;
-                videoFrame.style.width = "100%";
-                videoFrame.style.aspectRatio = "16 / 9";
-                videoFrame.style.border = "0";
-
-                preview.appendChild(videoFrame);
-
+            if (!isMP3 && !isMP4) {
+                mediaPreview.textContent =
+                    "Please select an MP3 or MP4 file.";
             } else {
 
-                const error = document.createElement("p");
-                error.textContent = "Please enter a valid YouTube video link.";
-                preview.appendChild(error);
+                currentMediaURL = URL.createObjectURL(mediaFile);
 
+                const player = document.createElement(
+                    isMP3 ? "audio" : "video"
+                );
+
+                player.src = currentMediaURL;
+                player.controls = true;
+                player.preload = "metadata";
+
+                if (isMP4) {
+                    player.playsInline = true;
+                    player.style.width = "100%";
+                    player.style.maxWidth = "500px";
+                }
+
+                mediaPreview.appendChild(player);
             }
         }
 
-        // Display closing message
         const closingMessage = document.createElement("p");
         closingMessage.textContent = closing;
         preview.appendChild(closingMessage);

@@ -1,6 +1,6 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
+import QRCode from "https://esm.sh/qrcode@1.5.4";
 const SUPABASE_URL = "https://cyighuvqkurxeybwbtdo.supabase.co";
 const SUPABASE_KEY = "sb_publishable_IzSIoGmKs_lWBRb_OdeGrA_Vk_c7log";
 
@@ -438,7 +438,40 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
-        shareSection.append(heading, link, copyButton);
+              const qrHeading = document.createElement("h4");
+        qrHeading.textContent = "Scan to view your Christmas greeting";
+
+        const qrCanvas = document.createElement("canvas");
+        qrCanvas.style.display = "block";
+        qrCanvas.style.margin = "15px auto";
+        qrCanvas.style.maxWidth = "250px";
+        qrCanvas.style.width = "100%";
+
+        await QRCode.toCanvas(qrCanvas, publicLink, {
+            width: 250,
+            margin: 2,
+            errorCorrectionLevel: "H"
+        });
+
+        const downloadButton = document.createElement("button");
+        downloadButton.type = "button";
+        downloadButton.textContent = "Download QR Code";
+
+        downloadButton.addEventListener("click", () => {
+            const downloadLink = document.createElement("a");
+            downloadLink.download = "Christmas-Greeting-QR.png";
+            downloadLink.href = qrCanvas.toDataURL("image/png");
+            downloadLink.click();
+        });
+
+        shareSection.append(
+            heading,
+            link,
+            copyButton,
+            qrHeading,
+            qrCanvas,
+            downloadButton
+        );
 
         publishStatus.textContent =
             "Your greeting is now published. Share its link with family and friends.";

@@ -1,66 +1,107 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Christmas Greeting Editor</title>
+    <title>Christmas Greeting Manager</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+<main class="welcome-container">
 
-    <main class="welcome-container">
+    <h1>Christmas Greeting Manager</h1>
+    <p>Create and publish your own Christmas greeting.</p>
 
-        <h1>Christmas Greeting Editor</h1>
+    <section id="auth-section">
+        <h2>Welcome</h2>
 
-        <p>Use this form to prepare your family's Christmas greeting.</p>
+        <form id="signup-form">
+            <h3>Create an Account</h3>
+            <label for="signup-email">Email Address</label>
+            <input type="email" id="signup-email" required>
+
+            <label for="signup-password">Password</label>
+            <input type="password" id="signup-password" minlength="6" required>
+
+            <button type="submit">Create Account</button>
+        </form>
+
+        <hr>
+
+        <form id="login-form">
+            <h3>Sign In</h3>
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" required>
+
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" required>
+
+            <button type="submit">Sign In</button>
+        </form>
+
+        <p id="auth-status" role="status"></p>
+    </section>
+
+    <section id="dashboard-section" hidden>
+        <p>Signed in as: <strong id="user-email"></strong></p>
+        <button type="button" id="logout-button">Sign Out</button>
+
+        <hr>
+
+        <h2>My Christmas Greetings</h2>
+        <div id="greetings-list"></div>
+
+        <hr>
+
+        <h2>Create or Edit a Greeting</h2>
 
         <form id="greeting-form">
+            <input type="hidden" id="greeting-id">
 
             <label for="heading">Greeting Heading</label>
             <input type="text" id="heading"
-                   value="Welcome Home, Family!">
+                   value="Welcome Home, Family!" required>
 
             <label for="message">Your Christmas Message</label>
-            <textarea id="message" rows="5"
-                placeholder="Write your Christmas greeting here..."></textarea>
+            <textarea id="message" rows="5" required></textarea>
 
             <label for="closing">Closing Message</label>
-            <textarea id="closing" rows="3"
-                placeholder="Enter your closing message..."></textarea>
+            <textarea id="closing" rows="3" required></textarea>
 
-           <label for="media-file">Choose Christmas Music or Video</label>
-            
-<input
-    type="file"
-    id="media-file"
-    accept="audio/mpeg,audio/mp3,video/mp4">
+            <label for="media-file">Choose Christmas Music or Video</label>
+            <input type="file" id="media-file"
+                   accept="audio/mpeg,audio/mp3,video/mp4">
 
-<p>Supported formats: MP3 audio and MP4 video.</p>
+            <p>Supported formats: MP3 audio and MP4 video.</p>
 
-<div id="media-preview"></div>
+            <div id="media-preview"></div>
+            <div id="greeting-preview"></div>
 
             <button type="button" id="preview-button">
                 Preview Greeting
             </button>
 
+            <button type="submit" id="save-button">
+                Save Greeting
+            </button>
         </form>
 
         <section id="publish-section">
+            <h2>Publish Greeting</h2>
+            <button type="button" id="publish-button">
+                Publish Christmas Greeting
+            </button>
+            <div id="publish-status" role="status"></div>
+            <div id="share-section"></div>
+        </section>
 
-    <h2>Publish Christmas Greeting</h2>
+        <p id="dashboard-status" role="status"></p>
+    </section>
 
-    <p>When your greeting is ready, prepare it for publishing.</p>
+</main>
 
-    <button type="button" id="publish-button">
-        Publish Christmas Greeting
-    </button>
-
-    <div id="publish-status"></div>
-
-</section>
-
-    </main>
-<script src="script.js"></script>
+<script type="module" src="script.js"></script>
 </body>
 </html>

@@ -438,29 +438,99 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
-              const qrHeading = document.createElement("h4");
-        qrHeading.textContent = "Scan to view your Christmas greeting";
+               const qrHeading = document.createElement("h4");
+        qrHeading.textContent = "Your Christmas QR Poster";
 
-        const qrCanvas = document.createElement("canvas");
-        qrCanvas.style.display = "block";
-        qrCanvas.style.margin = "15px auto";
-        qrCanvas.style.maxWidth = "250px";
-        qrCanvas.style.width = "100%";
-
-        await QRCode.toCanvas(qrCanvas, publicLink, {
-            width: 250,
-            margin: 2,
+        // Generate the unique QR code
+        const qrDataUrl = await QRCode.toDataURL(publicLink, {
+            width: 430,
+            margin: 3,
             errorCorrectionLevel: "H"
         });
 
+        // Create the Christmas poster
+        const posterCanvas = document.createElement("canvas");
+        posterCanvas.width = 900;
+        posterCanvas.height = 1200;
+
+        const ctx = posterCanvas.getContext("2d");
+
+        // Background
+        ctx.fillStyle = "#fffaf0";
+        ctx.fillRect(0, 0, 900, 1200);
+
+        // Decorative borders
+        ctx.strokeStyle = "#14532d";
+        ctx.lineWidth = 18;
+        ctx.strokeRect(25, 25, 850, 1150);
+
+        ctx.strokeStyle = "#c9a227";
+        ctx.lineWidth = 5;
+        ctx.strokeRect(48, 48, 804, 1104);
+
+        // Heading
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#14532d";
+        ctx.font = "bold 58px Georgia";
+        ctx.fillText("A Special Christmas", 450, 155);
+        ctx.fillText("Message Awaits!", 450, 225);
+
+        // Invitation
+        ctx.fillStyle = "#a11b1b";
+        ctx.font = "bold 76px Arial";
+        ctx.fillText("SCAN ME!", 450, 355);
+
+        ctx.fillStyle = "#333333";
+        ctx.font = "30px Arial";
+        ctx.fillText("Scan to receive your special greeting", 450, 410);
+
+        // Load and draw the QR code
+        const qrImage = new Image();
+        qrImage.src = qrDataUrl;
+
+        await new Promise((resolve, reject) => {
+            qrImage.onload = resolve;
+            qrImage.onerror = reject;
+        });
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(220, 455, 460, 460);
+        ctx.drawImage(qrImage, 235, 470, 430, 430);
+
+        // Christmas decorations
+        ctx.fillStyle = "#c9a227";
+        for (let i = 0; i < 24; i++) {
+            const x = 100 + (i % 6) * 140;
+            const y = 980 + Math.floor(i / 6) * 25;
+            ctx.beginPath();
+            ctx.arc(x, y, 5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Footer
+        ctx.fillStyle = "#14532d";
+        ctx.font = "bold 42px Georgia";
+        ctx.fillText("Merry Christmas!", 450, 1065);
+
+        ctx.fillStyle = "#a11b1b";
+        ctx.font = "27px Arial";
+        ctx.fillText("Wishing you joy, love and happiness.", 450, 1110);
+
+        // Display poster
+        posterCanvas.style.display = "block";
+        posterCanvas.style.width = "100%";
+        posterCanvas.style.maxWidth = "450px";
+        posterCanvas.style.height = "auto";
+        posterCanvas.style.margin = "20px auto";
+
         const downloadButton = document.createElement("button");
         downloadButton.type = "button";
-        downloadButton.textContent = "Download QR Code";
+        downloadButton.textContent = "Download Christmas QR Poster";
 
         downloadButton.addEventListener("click", () => {
             const downloadLink = document.createElement("a");
-            downloadLink.download = "Christmas-Greeting-QR.png";
-            downloadLink.href = qrCanvas.toDataURL("image/png");
+            downloadLink.download = "Christmas-Welcome-QR-Poster.png";
+            downloadLink.href = posterCanvas.toDataURL("image/png");
             downloadLink.click();
         });
 
@@ -469,10 +539,9 @@ document.addEventListener("DOMContentLoaded", () => {
             link,
             copyButton,
             qrHeading,
-            qrCanvas,
+            posterCanvas,
             downloadButton
         );
-
         publishStatus.textContent =
             "Your greeting is now published. Share its link with family and friends.";
 

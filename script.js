@@ -1,135 +1,476 @@
 
-document.addEventListener("DOMContentLoaded", function () {
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+const SUPABASE_URL = "https://cyighuvqkurxeybwbtdo";
+const SUPABASE_KEY = "sb_publishable_IzSIoGmKs_lWBRb_OdeGrA_Vk_c7log";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+document.addEventListener("DOMContentLoaded", () => {
+    const authSection = document.getElementById("auth-section");
+    const dashboardSection = document.getElementById("dashboard-section");
+    const authStatus = document.getElementById("auth-status");
+    const dashboardStatus = document.getElementById("dashboard-status");
+    const publishStatus = document.getElementById("publish-status");
+
+    const signupForm = document.getElementById("signup-form");
+    const loginForm = document.getElementById("login-form");
+    const logoutButton = document.getElementById("logout-button");
+    const greetingForm = document.getElementById("greeting-form");
     const previewButton = document.getElementById("preview-button");
     const publishButton = document.getElementById("publish-button");
 
+    const greetingsList = document.getElementById("greetings-list");
+    const userEmail = document.getElementById("user-email");
+
+    const headingInput = document.getElementById("heading");
+    const messageInput = document.getElementById("message");
+    const closingInput = document.getElementById("closing");
+    const greetingIdInput = document.getElementById("greeting-id");
+    const mediaInput = document.getElementById("media-file");
+
+    const mediaPreview = document.getElementById("media-preview");
+    const greetingPreview = document.getElementById("greeting-preview");
+    const shareSection = document.getElementById("share-section");
+
+    let currentUser = null;
     let currentMediaURL = null;
+    let currentGreeting = null;
 
-    // Greeting preview
-    if (previewButton) {
+    function showAuth() {
+        authSection.hidden = false;
+        dashboardSection.hidden = true;
+        userEmail.textContent = "";
+    }
 
-        previewButton.addEventListener("click", function () {
+    function showDashboard(user) {
+        currentUser = user;
+        authSection.hidden = true;
+        dashboardSection.hidden = false;
+        userEmail.textContent = user.email || "";
+        loadGreetings();
+    }
 
-            const heading = document.getElementById("heading").value;
-            const message = document.getElementById("message").value;
-            const closing = document.getElementById("closing").value;
+    function showError(element, error) {
+        element.textContent = error?.message || String(error);
+    }
 
-            const mediaFile = document.getElementById("media-file").files[0];
-            const preview = document.getElementById("greeting-preview");
-            const mediaPreview = document.getElementById("media-preview");
+    function clearForm() {
+        greetingForm.reset();
+        greetingIdInput.value = "";
+        headingInput.value = "Welcome Home, Family!";
+        currentGreeting = null;
+        mediaPreview.replaceChildren();
+        greetingPreview.replaceChildren();
+        shareSection.replaceChildren();
+        publishStatus.textContent = "";
 
-            preview.replaceChildren();
-            mediaPreview.replaceChildren();
+        if (currentMediaURL) {
+            URL.revokeObjectURL(currentMediaURL);
+            currentMediaURL = null;
+        }
+    }
 
-            const title = document.createElement("h2");
-            title.textContent = heading;
-            preview.appendChild(title);
+    function getMediaType(file) {
+        const name = file.name.toLowerCase();
 
-            const greeting = document.createElement("p");
-            greeting.textContent = message;
-            preview.appendChild(greeting);
+        if (name.endsWith(".mp3") || file.type === "audio/mpeg") {
+            return "audio";
+        }
 
-            if (currentMediaURL) {
-                URL.revokeObjectURL(currentMediaURL);
-                currentMediaURL = null;
+        if (name.endsWith(".mp4") || file.type === "video/mp4") {
+            return "video";
+        }
+
+        return null;
+    }
+
+    // Account registration
+    signupForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        authStatus.textContent = "Creating your account...";
+
+        const email = document.getElementById("signup-email").value.trim();
+        const password = document.getElementById("signup-password").value;
+
+        const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+                emailRedirectTo:
+                    "https://creggyd.github.io/Christmas-Welcome/admin.html"
             }
+        });
 
-            if (mediaFile) {
+        if (error) {
+            showError(authStatus, error);
+            return;
+        }
 
-                const isMP3 = mediaFile.name.toLowerCase().endsWith(".mp3");
-                const isMP4 = mediaFile.name.toLowerCase().endsWith(".mp4");
+        if (data.session) {
+            authStatus.textContent = "Account created successfully.";
+            showDashboard(data.user);
+        } else {
+            authStatus.textContent =
+                "Account created. Please check your email and confirm your address before signing in.";
+        }
+    });
 
-                if (!isMP3 && !isMP4) {
-                    mediaPreview.textContent =
-                        "Please select an MP3 or MP4 file.";
-                } else {
+    // Existing account sign-in
+    loginForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        authStatus.textContent = "Signing in...";
 
-                    currentMediaURL = URL.createObjectURL(mediaFile);
+        const email = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-password").value;
 
-                    const player = document.createElement(
-                        isMP3 ? "audio" : "video"
-                    );
+        const { data, error } = await supabase.auth.signInWithPassword({
+            email,
+            password
+        });
 
-                    player.src = currentMediaURL;
-                    player.controls = true;
-                    player.preload = "metadata";
+        if (error) {
+            showError(authStatus, error);
+            return;
+        }
 
-                    if (isMP4) {
-                        player.playsInline = true;
-                        player.style.width = "100%";
-                        player.style.maxWidth = "500px";
-                    }
+        authStatus.textContent = "";
+        showDashboard(data.user);
+    });
 
-                    mediaPreview.appendChild(player);
-                }
-            }
+    // Sign out
+    logoutButton.addEventListener("click", async () => {
+        const { error } = await supabase.auth.signOut();
 
-            const closingMessage = document.createElement("p");
-            closingMessage.textContent = closing;
-            preview.appendChild(closingMessage);
+        if (error) {
+            showError(dashboardStatus, error);
+            return;
+        }
 
+        currentUser = null;
+        clearForm();
+        greetingsList.replaceChildren();
+        dashboardStatus.textContent = "";
+        showAuth();
+    });
+
+    // Load only the signed-in user's greetings
+    async function loadGreetings() {
+        greetingsList.textContent = "Loading your greetings...";
+
+        const { data, error } = await supabase
+            .from("christmas_greetings")
+            .select("id, public_id, heading, message, closing, media_path, media_type, published, updated_at")
+            .eq("owner_id", currentUser.id)
+            .order("updated_at", { ascending: false });
+
+        if (error) {
+            showError(greetingsList, error);
+            return;
+        }
+
+        greetingsList.replaceChildren();
+
+        if (!data || data.length === 0) {
+            greetingsList.textContent =
+                "You have not created any greetings yet.";
+            return;
+        }
+
+        data.forEach((greeting) => {
+            const item = document.createElement("div");
+            const title = document.createElement("h3");
+            const status = document.createElement("p");
+            const editButton = document.createElement("button");
+
+            title.textContent = greeting.heading;
+            status.textContent = greeting.published
+                ? "Published"
+                : "Draft";
+
+            editButton.type = "button";
+            editButton.textContent = "Edit Greeting";
+            editButton.addEventListener("click", () => {
+                editGreeting(greeting);
+            });
+
+            item.append(title, status, editButton);
+            greetingsList.appendChild(item);
         });
     }
 
-    // Prepare greeting for publishing
-    if (publishButton) {
+    // Load a greeting into the editor
+    function editGreeting(greeting) {
+        currentGreeting = greeting;
 
-        publishButton.addEventListener("click", function () {
+        greetingIdInput.value = greeting.id;
+        headingInput.value = greeting.heading;
+        messageInput.value = greeting.message;
+        closingInput.value = greeting.closing;
 
-            const heading = document.getElementById("heading").value.trim();
-            const message = document.getElementById("message").value.trim();
-            const closing = document.getElementById("closing").value.trim();
+        mediaInput.value = "";
+        mediaPreview.replaceChildren();
+        greetingPreview.replaceChildren();
+        shareSection.replaceChildren();
 
-            const mediaFile = document.getElementById("media-file").files[0];
-            const status = document.getElementById("publish-status");
+        publishStatus.textContent = greeting.published
+            ? "This greeting is already published. Publishing again will update it."
+            : "This greeting is currently a draft.";
 
-            if (!heading || !message || !closing || !mediaFile) {
-                status.textContent =
-                    "Please complete all greeting fields and select an MP3 or MP4 file.";
+        dashboardStatus.textContent =
+            "Greeting loaded. You can now edit its details.";
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Preview the greeting
+    previewButton.addEventListener("click", () => {
+        greetingPreview.replaceChildren();
+        mediaPreview.replaceChildren();
+
+        const title = document.createElement("h2");
+        title.textContent = headingInput.value;
+
+        const message = document.createElement("p");
+        message.textContent = messageInput.value;
+
+        const closing = document.createElement("p");
+        closing.textContent = closingInput.value;
+
+        greetingPreview.append(title, message, closing);
+
+        if (currentMediaURL) {
+            URL.revokeObjectURL(currentMediaURL);
+            currentMediaURL = null;
+        }
+
+        const file = mediaInput.files[0];
+
+        if (file) {
+            const mediaType = getMediaType(file);
+
+            if (!mediaType) {
+                mediaPreview.textContent =
+                    "Please choose an MP3 or MP4 file.";
                 return;
             }
 
-            const isMP3 = mediaFile.name.toLowerCase().endsWith(".mp3");
-            const isMP4 = mediaFile.name.toLowerCase().endsWith(".mp4");
+            currentMediaURL = URL.createObjectURL(file);
 
-            if (!isMP3 && !isMP4) {
-                status.textContent =
-                    "Please select a valid MP3 or MP4 file.";
-                return;
-            }
-
-            const greetingData = {
-                heading: heading,
-                message: message,
-                closing: closing,
-                mediaFile: mediaFile.name,
-                mediaType: isMP3 ? "audio" : "video"
-            };
-
-            const fileContent = JSON.stringify(greetingData, null, 2);
-
-            const blob = new Blob(
-                [fileContent],
-                { type: "application/json" }
+            const player = document.createElement(
+                mediaType === "audio" ? "audio" : "video"
             );
 
-            const downloadURL = URL.createObjectURL(blob);
+            player.src = currentMediaURL;
+            player.controls = true;
+            player.preload = "metadata";
 
-            const downloadLink = document.createElement("a");
-            downloadLink.href = downloadURL;
-            downloadLink.download = "christmas-content.json";
+            if (mediaType === "video") {
+                player.playsInline = true;
+                player.style.width = "100%";
+                player.style.maxWidth = "500px";
+            }
 
-            document.body.appendChild(downloadLink);
-            downloadLink.click();
-            downloadLink.remove();
+            mediaPreview.appendChild(player);
+        }
+    });
 
-            URL.revokeObjectURL(downloadURL);
+    // Save a greeting as a draft
+    greetingForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
 
-            status.textContent =
-                "Greeting details prepared! Upload christmas-content.json to your repository root and your selected media file to the assets folder. Then commit both files to publish the greeting.";
+        if (!currentUser) {
+            dashboardStatus.textContent =
+                "Please sign in before saving a greeting.";
+            return;
+        }
 
+        const heading = headingInput.value.trim();
+        const message = messageInput.value.trim();
+        const closing = closingInput.value.trim();
+
+        if (!heading || !message || !closing) {
+            dashboardStatus.textContent =
+                "Please complete all greeting fields.";
+            return;
+        }
+
+        dashboardStatus.textContent = "Saving your greeting...";
+
+        const greetingData = {
+            heading,
+            message,
+            closing,
+            updated_at: new Date().toISOString()
+        };
+
+        let result;
+
+        if (greetingIdInput.value) {
+            result = await supabase
+                .from("christmas_greetings")
+                .update(greetingData)
+                .eq("id", Number(greetingIdInput.value))
+                .eq("owner_id", currentUser.id)
+                .select("id, public_id, heading, message, closing, media_path, media_type, published")
+                .single();
+        } else {
+            greetingData.owner_id = currentUser.id;
+
+            result = await supabase
+                .from("christmas_greetings")
+                .insert(greetingData)
+                .select("id, public_id, heading, message, closing, media_path, media_type, published")
+                .single();
+        }
+
+        if (result.error) {
+            showError(dashboardStatus, result.error);
+            return;
+        }
+
+        currentGreeting = result.data;
+        greetingIdInput.value = result.data.id;
+
+        dashboardStatus.textContent =
+            "Greeting saved successfully as a draft.";
+
+        await loadGreetings();
+    });
+
+    // Publish a saved greeting
+    publishButton.addEventListener("click", async () => {
+        if (!currentUser || !greetingIdInput.value || !currentGreeting) {
+            publishStatus.textContent =
+                "Please save your greeting before publishing.";
+            return;
+        }
+
+        publishStatus.textContent = "Preparing your greeting for publishing...";
+
+        const file = mediaInput.files[0];
+        let mediaPath = currentGreeting.media_path || null;
+        let mediaType = currentGreeting.media_type || null;
+
+        if (file) {
+            mediaType = getMediaType(file);
+
+            if (!mediaType) {
+                publishStatus.textContent =
+                    "Please choose a valid MP3 or MP4 file.";
+                return;
+            }
+
+            const extension = mediaType === "audio" ? "mp3" : "mp4";
+            const filePath =
+                `${currentUser.id}/${crypto.randomUUID()}.${extension}`;
+
+            publishStatus.textContent = "Uploading your media...";
+
+            const { error: uploadError } = await supabase
+                .storage
+                .from("christmas-media")
+                .upload(filePath, file, {
+                    contentType: mediaType === "audio"
+                        ? "audio/mpeg"
+                        : "video/mp4",
+                    upsert: false
+                });
+
+            if (uploadError) {
+                showError(publishStatus, uploadError);
+                return;
+            }
+
+            mediaPath = filePath;
+        }
+
+        publishStatus.textContent = "Publishing your greeting...";
+
+        const { data, error } = await supabase
+            .from("christmas_greetings")
+            .update({
+                heading: headingInput.value.trim(),
+                message: messageInput.value.trim(),
+                closing: closingInput.value.trim(),
+                media_path: mediaPath,
+                media_type: mediaType,
+                published: true,
+                updated_at: new Date().toISOString()
+            })
+            .eq("id", Number(greetingIdInput.value))
+            .eq("owner_id", currentUser.id)
+            .select("id, public_id, heading, message, closing, media_path, media_type, published")
+            .single();
+
+        if (error) {
+            showError(publishStatus, error);
+            return;
+        }
+
+        currentGreeting = data;
+
+        const publicLink =
+            `https://creggyd.github.io/Christmas-Welcome/?g=${data.public_id}`;
+
+        shareSection.replaceChildren();
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Your greeting is published!";
+
+        const link = document.createElement("a");
+        link.href = publicLink;
+        link.textContent = publicLink;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        const copyButton = document.createElement("button");
+        copyButton.type = "button";
+        copyButton.textContent = "Copy Greeting Link";
+
+        copyButton.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(publicLink);
+                copyButton.textContent = "Link Copied!";
+            } catch {
+                publishStatus.textContent =
+                    "Copy was unavailable. Please copy the link above.";
+            }
         });
+
+        shareSection.append(heading, link, copyButton);
+
+        publishStatus.textContent =
+            "Your greeting is now published. Share its link with family and friends.";
+
+        await loadGreetings();
+    });
+
+    // Restore an existing signed-in session
+    async function initialise() {
+        const { data, error } = await supabase.auth.getSession();
+
+        if (error) {
+            showError(authStatus, error);
+            showAuth();
+            return;
+        }
+
+        if (data.session) {
+            showDashboard(data.session.user);
+        } else {
+            showAuth();
+        }
     }
 
+    supabase.auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_OUT") {
+            currentUser = null;
+            showAuth();
+        } else if (event === "SIGNED_IN" && session) {
+            showDashboard(session.user);
+        }
+    });
+
+    initialise();
 });

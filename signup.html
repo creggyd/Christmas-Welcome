@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Your Christmas Welcome Account</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: #f7f4e9;
+        }
+
+        .signup-card {
+            background: white;
+            width: 100%;
+            max-width: 430px;
+            padding: 32px;
+            border-radius: 14px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.10);
+            text-align: center;
+        }
+
+        .signup-card h1 {
+            color: #174c35;
+            margin-bottom: 10px;
+        }
+
+        .signup-card p {
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .signup-card input {
+            width: 100%;
+            padding: 13px;
+            margin: 9px 0;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            box-sizing: border-box;
+        }
+
+        .signup-card button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 12px;
+            background: #174c35;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .signup-card a {
+            color: #174c35;
+        }
+
+        #signup-status {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="signup-card">
+        <h1>Christmas Welcome</h1>
+        <p>Create your own account and share a special Christmas greeting with family and friends.</p>
+
+        <form id="signup-form">
+            <input type="email" id="signup-email"
+                   placeholder="Email address" required>
+
+            <input type="password" id="signup-password"
+                   placeholder="Create a password" minlength="6" required>
+
+            <button type="submit">Create My Account</button>
+        </form>
+
+        <p id="signup-status" role="status"></p>
+
+        <p>Already have an account?
+            <a href="admin.html">Sign in here</a>
+        </p>
+    </main>
+
+    <script type="module">
+        import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+        const supabase = createClient(
+            "https://cyighuvqkurxeybwbtdo.supabase.co",
+            "sb_publishable_IzSIoGmKs_lWBRb_OdeGrA_Vk_c7log"
+        );
+
+        const form = document.getElementById("signup-form");
+        const status = document.getElementById("signup-status");
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const email = document.getElementById("signup-email").value.trim();
+            const password = document.getElementById("signup-password").value;
+
+            status.textContent = "Creating your account...";
+
+            const { error } = await supabase.auth.signUp({
+                email,
+                password,
+                options: {
+                    emailRedirectTo: "https://creggyd.github.io/Christmas-Welcome/admin.html"
+                }
+            });
+
+            if (error) {
+                status.textContent = error.message;
+                return;
+            }
+
+            status.textContent =
+                "Registration successful! Please check your email and confirm your account before signing in.";
+            form.reset();
+        });
+    </script>
+
+</body>
+</html>
